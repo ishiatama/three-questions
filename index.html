@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>３つの質問 — あなたの人生とお金について</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1612;
+    --paper: #f7f4ef;
+    --paper-dark: #ede9e1;
+    --accent: #8b5e3c;
+    --accent-light: #c49a6c;
+    --muted: #7a7068;
+    --border: #d4cec4;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(139,94,60,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(196,154,108,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    gap: 2rem;
+    animation: fadeUp 0.5s ease both;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header decoration */
+  .deco {
+    text-align: center;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent-light);
+    text-transform: uppercase;
+  }
+
+  .title-block {
+    text-align: center;
+  }
+  .title-block h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    line-height: 1.5;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .title-block .sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* Card */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem 2.25rem;
+    box-shadow: 0 2px 12px rgba(26,22,18,0.06);
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .question-text {
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    line-height: 2;
+    color: var(--ink);
+  }
+
+  .intro-text {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: var(--ink);
+  }
+
+  /* Input */
+  input[type="text"],
+  textarea {
+    width: 100%;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin-top: 1.25rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--accent-light);
+    box-shadow: 0 0 0 3px rgba(139,94,60,0.08);
+  }
+  textarea {
+    min-height: 130px;
+    resize: vertical;
+    line-height: 1.8;
+  }
+  input::placeholder, textarea::placeholder { color: #b0a89e; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .btn-primary {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 2px;
+    padding: 10px 26px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #7a5234; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-cancel {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-cancel:hover { border-color: var(--accent-light); color: var(--accent); }
+
+  /* Step indicator */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+  }
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .step-dot.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--white);
+  }
+  .step-dot.done {
+    background: var(--paper-dark);
+    border-color: var(--border);
+    color: var(--accent-light);
+  }
+  .step-line {
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* API Key input */
+  .apikey-block {
+    background: var(--paper-dark);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .apikey-block label {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .apikey-block input {
+    margin-top: 0;
+    background: var(--white);
+    font-family: monospace;
+    font-size: 13px;
+  }
+  .apikey-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* Loading */
+  .loading-inner {
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 1.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* Result */
+  .result-text {
+    font-size: 0.95rem;
+    line-height: 2.1;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .result-decoration {
+    text-align: center;
+    margin: 1rem 0;
+    color: var(--accent-light);
+    font-size: 18px;
+    letter-spacing: 0.5em;
+  }
+
+  .error-msg {
+    font-size: 13px;
+    color: #c0392b;
+    background: #fdf2f2;
+    border: 1px solid #f5c6c6;
+    border-radius: 2px;
+    padding: 10px 14px;
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen active">
+    <div class="title-block">
+      <div class="deco">Life &amp; Money</div>
+      <h1>３つの質問</h1>
+      <p class="sub">あなたの人生とお金について考える</p>
+    </div>
+    <div class="card">
+      <p class="intro-text">これからあなたの人生とお金について考える<strong>３つの質問</strong>を行います。よろしければ「進む」ボタンをクリックしてください。</p>
+      <div class="apikey-block">
+        <label>Anthropic APIキー（診断に使用）</label>
+        <input type="text" id="api-key" placeholder="sk-ant-..." autocomplete="off" />
+        <p class="apikey-note">※ APIキーはブラウザ内でのみ使用され、どこにも送信・保存されません。</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goToName()">進む →</button>
+    </div>
+  </div>
+
+  <!-- NAME -->
+  <div id="screen-name" class="screen">
+    <div class="deco">Step 0 / 3</div>
+    <div class="card">
+      <div class="card-label">はじめに</div>
+      <p class="question-text">名前（ニックネーム可）を入力してください。</p>
+      <input type="text" id="name-input" placeholder="あなたのお名前" />
+      <div id="name-error" class="error-msg" style="display:none;">名前を入力してください。</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="cancel()">キャンセル</button>
+      <button class="btn-primary" onclick="submitName()">進む →</button>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div id="screen-q1" class="screen">
+    <div class="steps">
+      <div class="step-item"><div class="step-dot active" id="d1">1</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot" id="d2">2</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot" id="d3">3</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">質問 1 / 3</div>
+      <p class="question-text">もし宝くじが当たり、一生に必要なお金が手に入ったら、あなたは何をしますか？</p>
+      <textarea id="ans1" placeholder="自由に書いてください…"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="cancel()">キャンセル</button>
+      <button class="btn-primary" onclick="goTo('screen-q2', 2)">進む →</button>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div id="screen-q2" class="screen">
+    <div class="steps">
+      <div class="step-item"><div class="step-dot done">✓</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot active" id="d2b">2</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot">3</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">質問 2 / 3</div>
+      <p class="question-text">もし、あなたが医者から５年後に亡くなると宣告を受けたとします。あなたは、残りの５年間をどのように過ごしますか？　生きている５年間は、健康状態は問題なく、普通に生活できるものとします。</p>
+      <textarea id="ans2" placeholder="自由に書いてください…"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="cancel()">キャンセル</button>
+      <button class="btn-primary" onclick="goTo('screen-q3', 3)">進む →</button>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div id="screen-q3" class="screen">
+    <div class="steps">
+      <div class="step-item"><div class="step-dot done">✓</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot done">✓</div></div>
+      <div class="step-line"></div>
+      <div class="step-item"><div class="step-dot active">3</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">質問 3 / 3</div>
+      <p class="question-text">もし、あなたが医者から２４時間後に亡くなると宣告を受けたとします。あなたは、残りの２４時間をどのように過ごしますか？　生きている２４時間は、健康状態は問題なく、普通に生活できるものとします。</p>
+      <textarea id="ans3" placeholder="自由に書いてください…"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="cancel()">キャンセル</button>
+      <button class="btn-primary" onclick="submitAll()">診断する →</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="screen-loading" class="screen">
+    <div class="card">
+      <div class="loading-inner">
+        <div class="spinner"></div>
+        <p class="loading-text" id="loading-text">ただいま診断中…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="title-block">
+      <div class="deco" id="result-name-deco"></div>
+      <h1 style="font-size:1.5rem;">診断結果</h1>
+    </div>
+    <div class="card">
+      <div class="card-label">あなたの価値観・お金との向き合い方</div>
+      <div class="result-decoration">— ✦ —</div>
+      <p class="result-text" id="result-text"></p>
+      <div class="result-decoration">— ✦ —</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="cancel()">最初から</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let userName = '';
+let apiKey = '';
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.animation = 'none';
+  });
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  void el.offsetWidth;
+  el.style.animation = '';
+}
+
+function cancel() {
+  userName = '';
+  document.getElementById('name-input').value = '';
+  ['ans1','ans2','ans3'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('name-error').style.display = 'none';
+  goTo('screen-intro');
+}
+
+function goToName() {
+  apiKey = document.getElementById('api-key').value.trim();
+  goTo('screen-name');
+}
+
+function submitName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (!val) {
+    document.getElementById('name-error').style.display = 'block';
+    document.getElementById('name-input').focus();
+    return;
+  }
+  document.getElementById('name-error').style.display = 'none';
+  userName = val;
+  goTo('screen-q1');
+}
+
+async function submitAll() {
+  const a1 = document.getElementById('ans1').value.trim() || '（未回答）';
+  const a2 = document.getElementById('ans2').value.trim() || '（未回答）';
+  const a3 = document.getElementById('ans3').value.trim() || '（未回答）';
+
+  goTo('screen-loading');
+  const dots = ['', '・', '・・', '・・・'];
+  let di = 0;
+  const timer = setInterval(() => {
+    di = (di + 1) % dots.length;
+    document.getElementById('loading-text').textContent = 'ただいま診断中' + dots[di];
+  }, 500);
+
+  const prompt = `あなたは人生設計とファイナンシャルプランニングの専門家カウンセラーです。
+ユーザー（${userName}さん）が３つの質問に誠実に答えてくれました。
+
+【質問１】もし宝くじが当たり、一生に必要なお金が手に入ったら、何をしますか？
+回答：${a1}
+
+【質問２】医者から５年後に亡くなると宣告されたら、残りの５年間をどう過ごしますか？（健康は問題なし）
+回答：${a2}
+
+【質問３】医者から２４時間後に亡くなると宣告されたら、残りの時間をどう過ごしますか？（健康は問題なし）
+回答：${a3}
+
+これら３つの回答を丁寧に分析し、${userName}さんが本当に大切にしている価値観・人生で優先したいことを温かく、具体的に診断してください。また、お金との向き合い方や、これからの人生をより豊かにするための気づき・アドバイスも含めてください。
+診断は400字程度で、${userName}さんへ直接語りかけるように書いてください。`;
+
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey) {
+      headers['x-api-key'] = apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+    }
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(timer);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `APIエラー (HTTP ${res.status})`);
+    }
+
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('').trim();
+    document.getElementById('result-name-deco').textContent = userName + ' さんへ';
+    document.getElementById('result-text').textContent = text;
+    goTo('screen-result');
+
+  } catch (e) {
+    clearInterval(timer);
+    document.getElementById('result-name-deco').textContent = userName + ' さんへ';
+    document.getElementById('result-text').textContent =
+      '申し訳ありません、診断中にエラーが発生しました。\n\n' + e.message +
+      '\n\nAPIキーが正しく入力されているかご確認ください。';
+    goTo('screen-result');
+  }
+}
+</script>
+</body>
+</html>
